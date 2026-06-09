@@ -1,0 +1,12 @@
+# Removed from expo-committed target repos after kit apply.
+rn-job-android-build-bare.yml
+rn-job-android-debug-apk.yml
+rn-job-ios-build-bare.yml
+rn-job-ios-simulator-artifact.yml
+rn-job-ios-test.yml
+rn-job-android-build-expo.yml
+rn-job-android-internal-release-expo.yml
+rn-job-ios-build-expo-local.yml
+rn-job-ios-build-expo-cloud.yml
+rn-job-ios-internal-release-expo.yml
+rn-job-expo-eas-build-and-distribute.yml
