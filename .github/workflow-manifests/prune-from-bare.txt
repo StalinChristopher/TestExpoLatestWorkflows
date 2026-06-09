@@ -1,7 +1,0 @@
-# Removed from bare RN target repos after kit apply (EAS workflows unused in committed-native path).
-rn-job-android-build-expo.yml
-rn-job-android-internal-release-expo.yml
-rn-job-ios-build-expo-local.yml
-rn-job-ios-build-expo-cloud.yml
-rn-job-ios-internal-release-expo.yml
-rn-job-expo-eas-build-and-distribute.yml

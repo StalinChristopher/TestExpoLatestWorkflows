@@ -119,6 +119,37 @@ def prune_files(flavor: str, dry_run: bool) -> list[str]:
     return removed
 
 
+def cleanup_manifest_path(name: str) -> Path:
+    return MANIFEST_DIR / name
+
+
+def cleanup_kit_metadata(flavor: str, dry_run: bool) -> list[str]:
+    """Remove kit-only paths from target repos after orchestrators are installed."""
+    paths: list[str] = []
+    for manifest_name in ("cleanup-always.txt", f"cleanup-{flavor}-only.txt"):
+        manifest = cleanup_manifest_path(manifest_name)
+        if not manifest.is_file():
+            continue
+        paths.extend(read_manifest_list(manifest))
+
+    removed: list[str] = []
+    for rel in paths:
+        target = Path(rel)
+        if not target.exists():
+            print(f"skip (already absent): {rel}")
+            continue
+        if dry_run:
+            print(f"[dry-run] remove {target}")
+        elif target.is_dir():
+            shutil.rmtree(target)
+            print(f"removed directory {rel}")
+        else:
+            target.unlink()
+            print(f"removed {rel}")
+        removed.append(rel)
+    return removed
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(
         description="Prune workflows and install flavor-specific orchestrators after kit rsync.",
@@ -166,6 +197,7 @@ def main() -> int:
             for err in errors:
                 print(f"  - {err}", file=sys.stderr)
             return 1
+        cleanup_kit_metadata(flavor, dry_run=True)
         print(f"[dry-run] would keep {len(remaining)} workflow file(s)")
         return 0
 
@@ -175,6 +207,8 @@ def main() -> int:
         for err in errors:
             print(f"  - {err}", file=sys.stderr)
         return 1
+
+    cleanup_kit_metadata(flavor, dry_run=False)
 
     kept = len(list(WORKFLOW_DIR.glob("*.yml")))
     print(f"done: {kept} workflow file(s) remain for flavor {flavor}")
